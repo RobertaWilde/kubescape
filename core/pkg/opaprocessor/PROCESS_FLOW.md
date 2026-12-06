@@ -94,6 +94,18 @@ After a successful rule evaluation, `processRuleOnScope` seeds failed resources 
 
 After evaluation, `updateResults` walks the `ResourceCatalog` to remove sensitive data, applies exception policies, emits exception-match events, and appends resource results to the report summary. The processor then marks controls that were not evaluated, calculates posture scores, builds namespace summaries from the catalog, and reweights scores where needed.
 
+## Combination risks
+
+`updateResults` also runs the post-scan combination decision in `combination.go`. The decision is independent of rule evaluation and operates on the already resolved `ResourceAssociatedControl` statuses, so a source finding suppressed by an exception cannot contribute a condition.
+
+The data model has three levels:
+
+- **Control item -> condition -> hit** (`CombinationHitTable`): each source control records the condition it establishes and the resources where it still fails. A control/condition/resource tuple is recorded once even if the control reports the same problem several times.
+- **Condition presence per resource**: repeated hits from several controls for the same condition are collapsed to one condition.
+- **Combination rule -> finding**: a rule fires only when every required condition is present on the same resource.
+
+The built-in rule requires all three of `privileged`, `hostMount`, and `sharedNamespace`, and reports them through the synthetic `C-0303` control with the rule name `privileged-host-mount-shared-namespace`. A combination exception can suppress the synthetic control after the combination has been formed. `OPAProcessor.CombinationEvaluation` exposes the hit table, raw findings, and findings that survived exceptions.
+
 ## Where to add tests
 
 The package has focused tests for the evaluation and reporting paths, including:

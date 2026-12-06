@@ -122,7 +122,6 @@ func (opap *OPAProcessor) updateResults(ctx context.Context) {
 	opap.Exceptions = filterExpiredExceptions(opap.Exceptions)
 
 	// set exceptions
-	summarized := make([]*resourcesresults.Result, 0, len(opap.ResourcesResult))
 	for i := range opap.ResourcesResult {
 		t := opap.ResourcesResult[i]
 
@@ -156,10 +155,23 @@ func (opap *OPAProcessor) updateResults(ctx context.Context) {
 			opap.emitExceptionMatchEvents(resource, t)
 		}
 
-		summarized = append(summarized, &t)
-
 		// save changes
 		opap.ResourcesResult[i] = t
+	}
+
+	// Combination risks are derived from controls whose exceptions have just
+	// been resolved. A condition is therefore only present when its source
+	// control still fails; a suppressed source condition cannot leak into a
+	// combination finding.
+	opap.applyCombinationRisks()
+
+	summarized := make([]*resourcesresults.Result, 0, len(opap.ResourcesResult))
+	for i := range opap.ResourcesResult {
+		t := opap.ResourcesResult[i]
+		// Combination exceptions are applied after the source-condition pass.
+		// Re-emitting events for the synthetic control is intentionally skipped:
+		// its evidence points back to the source exceptions already recorded.
+		summarized = append(summarized, &t)
 	}
 
 	// summarize the resources in one batch: appending them one by one recounts every resource each time

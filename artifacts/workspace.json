@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid69593",
+  "B": "/home/dev/feedback/uid69593",
+  "sha": "9a426db9f8f7f13c2482569edecae50dccdee052",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "kubescape",
+    "repo": "kubescape",
+    "sha": "9a426db9f8f7f13c2482569edecae50dccdee052"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "kubescape",
+    "cloneUrl": "https://github.com/RobertaWilde/kubescape.git"
+  },
+  "at": "2026-12-05T23:11:16.154Z"
+}

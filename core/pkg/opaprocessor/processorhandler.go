@@ -147,6 +147,17 @@ type OPAProcessor struct {
 	wholeClusterPolicy cautils.WholeClusterExecutionPolicy
 	// skippedWholeClusterControls tracks whole-cluster controls skipped by policy
 	skippedWholeClusterControls map[string]string
+	// combinationRules, when set, overrides the built-in post-scan combination
+	// rules. An explicit empty slice disables combination detection.
+	combinationRules    []CombinationRule
+	combinationRulesSet bool
+	// combinationSources, when set, overrides the control -> combination
+	// condition mapping used by the post-scan decision.
+	combinationSources    []CombinationConditionSource
+	combinationSourcesSet bool
+	// CombinationEvaluation holds the post-scan control -> condition -> hit
+	// table and the combination findings. It is populated by updateResults.
+	CombinationEvaluation CombinationEvaluation
 	// cleanedResourcesMu guards cleanedResources and PreservedEvidenceValues independently of mu to prevent deadlocks
 	cleanedResourcesMu sync.Mutex
 	// cleanedResources tracks cleaned resources by ID and object reference to bound memory while ensuring replacements are cleaned
